@@ -10,6 +10,10 @@ Breaking changes may still occur until `1.0.0` is tagged.
 
 ## [Unreleased]
 
+### Fixed
+
+- The per-connection "Max. Zeichen" value was never applied: it was read through a string-only helper, so every connection fell back to the global default of 10000 characters and logged "Request exceeds max_chars" with the wrong limit.
+
 ## [1.0.0-beta5] - 2026-09-25
 
 HTML translations now keep Bootstrap and other JavaScript components working, translate image descriptions and other attribute texts, and leave Twig and other template syntax untouched. Prompted by a Bootstrap carousel whose controls stopped working and whose `alt` texts stayed German on translated pages.
