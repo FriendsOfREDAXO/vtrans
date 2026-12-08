@@ -83,10 +83,12 @@ class VTrans
 		$connectionKey = self::normalizeStringValue($requestOptions['connection'] ?? $requestOptions['agent'] ?? $requestOptions['model'] ?? null);
 		$connectionData = self::resolveConnection('' !== $connectionKey ? $connectionKey : null);
 		$connectionConfig = self::normalizeArrayValue($connectionData['config'] ?? null);
-		$connectionMaxCharsValue = self::normalizeStringValue($connectionConfig['maxChars'] ?? null);
-		$connectionMaxChars = '' !== $connectionMaxCharsValue && is_numeric($connectionMaxCharsValue) && (int) $connectionMaxCharsValue > 0
-			? (int) $connectionMaxCharsValue
-			: self::GLOBAL_MAX_CHARS;
+		// maxChars arrives as int from VTransConnection::buildProviderConfig(), so it
+		// must not go through normalizeStringValue() (which turns every int into '').
+		$connectionMaxChars = self::normalizeIntValue($connectionConfig['maxChars'] ?? null, 0);
+		if ($connectionMaxChars <= 0) {
+			$connectionMaxChars = self::GLOBAL_MAX_CHARS;
+		}
 		$connectionDebugEnabled = self::normalizeDebugOption($connectionConfig['debug'] ?? false, false);
 		$requestDebugProvided = array_key_exists('debug', $requestOptions);
 		$debugEnabled = $requestDebugProvided
